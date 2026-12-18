@@ -32,62 +32,258 @@ nltk.download('punkt', quiet=True)
 nltk.download('stopwords', quiet=True)
 
 # ==========================================
-# --- Custom CSS (For Cards, Buttons & Headings) ---
+# --- Theme (Dark / Light) ---
 # ==========================================
+THEMES = {
+    "dark": {"bg": "#0A0912", "side": "#13111F", "card": "#13111F", "text": "#F5F6FA",
+             "muted": "#A9AFBF", "border": "#2E3342", "input": "#222633"},
+    "light": {"bg": "#F1EFF7", "side": "#E6E2F2", "card": "#FAF9FD", "text": "#151823",
+              "muted": "#545B6D", "border": "#D5D9E4", "input": "#FFFFFF"},
+}
+ACCENT = "#5B21B6"
+
+st.session_state.setdefault("theme", "dark")
+
+
+def set_theme(name):
+    st.session_state.theme = name
+
+
+t = THEMES[st.session_state.theme]
+
+# Charts follow the selected theme
+plt.rcParams.update({
+    "figure.facecolor": t["card"], "axes.facecolor": t["card"],
+    "text.color": t["text"], "axes.labelcolor": t["text"],
+    "xtick.color": t["muted"], "ytick.color": t["muted"],
+    "axes.edgecolor": t["border"], "legend.facecolor": t["card"],
+    "legend.edgecolor": t["border"], "axes.grid": True,
+    "grid.color": t["border"], "grid.linewidth": 0.6,
+})
+
+# ==========================================
+# --- Custom CSS ---
+# ==========================================
+css_vars = "".join(f"--{k}:{v};" for k, v in t.items()) + f"--accent:{ACCENT};"
+
+st.markdown(f"<style>:root{{{css_vars}color-scheme:{st.session_state.theme};}}</style>",
+            unsafe_allow_html=True)
+
 st.markdown("""
     <style>
-    /* HEADING STYLES */
+    /* PAGE */
+    .stApp, [data-testid="stHeader"] { background-color: var(--bg); color: var(--text); }
+    [data-testid="stSidebar"] { background-color: var(--side); border-right: 1px solid var(--border); }
+    .stApp p, .stApp li, .stApp label, .stApp summary,
+    [data-testid="stHeader"] button, [data-testid="stHeader"] span,
+    [data-testid="stSidebar"] button[kind="header"],
+    [data-testid="stSidebarCollapseButton"] span { color: var(--text); }
+    [data-testid="stCaptionContainer"] p { color: var(--muted); }
+    hr { border-color: var(--border) !important; }
+    .block-container { max-width: 1200px; }
+
+    /* HEADINGS */
     h1, h2, h3, h4, h5, h6 {
+        color: var(--text) !important;
         text-transform: uppercase !important;
-        font-family: "Century Gothic", sans-serif !important;
+        font-family: "Century Gothic", "Questrial", sans-serif !important;
         text-align: center !important;
     }
 
-    /* MOVIE CARD STYLES */
-    .movie-container {
-        text-align: center;
-        margin-bottom: 20px;
+    /* INPUTS & DROPDOWNS */
+    [data-baseweb="select"] > div, [data-baseweb="input"], [data-baseweb="base-input"],
+    .stApp input, [data-testid="stNumberInput"] button,
+    [data-testid="stSelectbox"] [role="group"],
+    [data-testid="stFileUploaderDropzone"] {
+        background-color: var(--input) !important;
+        color: var(--text) !important;
+        border-color: var(--border) !important;
     }
+    [data-baseweb="select"] *, [data-testid="stFileUploader"] *,
+    [data-testid="stSelectbox"] svg { color: var(--text); }
+    [data-baseweb="popover"] > div, [data-baseweb="menu"], [role="listbox"],
+    [data-testid="stSelectboxVirtualDropdown"] { background-color: var(--input) !important; }
+    [role="option"], [role="option"] * { color: var(--text) !important; }
+    [role="option"]:hover, [role="option"][aria-selected="true"] { background-color: var(--side) !important; }
+
+    /* CARDS & EXPANDERS */
+    [data-testid="stExpander"] details, [class*="st-key-card_"] {
+        background-color: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+    }
+    [class*="st-key-card_"] { padding: 1rem; transition: border-color 0.2s; }
+    [class*="st-key-card_"]:hover { border-color: var(--accent); }
+    [data-testid="stImage"] img { border-radius: 12px; }
+
+    /* TABLES */
+    [data-testid="stTable"] table, [data-testid="stTable"] th, [data-testid="stTable"] td {
+        color: var(--text) !important;
+        border-color: var(--border) !important;
+    }
+
+    /* BUTTONS */
+    .stApp .stButton > button {
+        background-color: var(--accent);
+        border: 1px solid var(--accent);
+        border-radius: 8px;
+        font-weight: bold;
+    }
+    .stApp .stButton > button p, .stApp .stButton > button span { color: #FFFFFF; }
+    .stApp .stButton > button:hover { background-color: #4C1D95; border-color: #4C1D95; }
+    .stApp .stButton > button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+
+    /* THEME SWITCH: inactive option is outlined */
+    .stApp .st-key-theme_switch button[data-testid="stBaseButton-secondary"] {
+        background-color: transparent;
+        border-color: var(--border);
+    }
+    .stApp .st-key-theme_switch button[data-testid="stBaseButton-secondary"] p { color: var(--text); }
+
+    /* REPLACE DEFAULT RED HIGHLIGHTS */
+    [data-baseweb="select"] > div:focus-within, [data-baseweb="input"]:focus-within,
+    [data-testid="stSelectbox"] [role="group"]:focus-within { border-color: var(--accent) !important; }
+    [data-testid="stSpinner"] i { border-top-color: var(--accent) !important; }
+
+    /* SIDEBAR BRAND */
+    [data-testid="stSidebar"] {
+        background-image: linear-gradient(180deg, rgba(91,33,182,0.22), rgba(196,181,253,0.10) 45%, transparent);
+    }
+    .brand {
+        text-align: center;
+        padding: 20px 12px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #2E1065, #5B21B6);
+        box-shadow: 0 8px 24px rgba(46,16,101,0.45);
+    }
+    .stApp .brand div { color: #FFFFFF; }
+    .brand-icon { font-size: 42px; line-height: 1.2; }
+    .brand-name { font: bold 22px "Century Gothic", "Questrial", sans-serif; letter-spacing: 1px; }
+    .brand-sub { font-size: 13px; }
+
+    /* SIDEBAR MENU */
+    .st-key-project, .st-key-project [role="radiogroup"],
+    .st-key-project [data-testid="stRadio"] { width: 100%; }
+    .st-key-project [role="radiogroup"] { gap: 8px; }
+    .st-key-project [role="radiogroup"] label {
+        width: 100%;
+        margin: 0;
+        padding: 11px 14px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--card);
+        cursor: pointer;
+        transition: transform 0.2s, border-color 0.2s;
+    }
+    .st-key-project [role="radiogroup"] label:hover { transform: translateX(5px); border-color: var(--accent); }
+    .st-key-project [role="radiogroup"] label:has(input:checked) {
+        background: linear-gradient(90deg, #2E1065, #5B21B6);
+        border-color: transparent;
+        box-shadow: 0 4px 14px rgba(46,16,101,0.45);
+    }
+    .st-key-project [role="radiogroup"] label:has(input:checked) p { color: #FFFFFF; font-weight: bold; }
+    .st-key-project [role="radiogroup"] label:focus-within { outline: 2px solid var(--text); }
+    /* hide the radio dot */
+    .st-key-project [role="radiogroup"] label > div:first-of-type:not(:has(p)) { display: none; }
+
+    /* MIDDLE AREA */
+    .stApp {
+        background-image: radial-gradient(ellipse at top, rgba(91,33,182,0.18), transparent 60%);
+    }
+    .hero, .stApp [data-testid="stMain"] [data-testid="stHeading"] h1 {
+        background: linear-gradient(120deg, #170B33, #3B1780);
+        border: 1px solid rgba(196,181,253,0.25);
+        border-radius: 18px;
+        padding: 26px 20px;
+    }
+    .stApp .hero h1, .stApp [data-testid="stMain"] [data-testid="stHeading"] h1 { color: #F5F3FF !important; }
+    .hero h1 { padding: 0; }
+    .stApp .hero p { color: #C4B5FD; text-align: center; margin: 8px 0 0; }
+    .st-key-hub_image img {
+        width: 100%;
+        height: 360px;
+        object-fit: cover;
+        border: 1px solid var(--border);
+    }
+    .stApp [class*="st-key-card_"] {
+        border-top: 4px solid var(--accent);
+        background-image: linear-gradient(180deg, rgba(91,33,182,0.20), transparent 70%);
+    }
+
+    /* PROJECT CARD EFFECT: mouse hover, finger touch and keyboard focus */
+    .stApp [class*="st-key-card_"] {
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .stApp [class*="st-key-card_"]:hover,
+    .stApp [class*="st-key-card_"]:active,
+    .stApp [class*="st-key-card_"]:focus-within {
+        transform: translateY(-10px) scale(1.03);
+        border-color: #A78BFA;
+        box-shadow: 0 16px 34px rgba(91,33,182,0.55);
+    }
+    /* light sweep across the card */
+    .stApp [class*="st-key-card_"]::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -80%;
+        width: 50%;
+        height: 100%;
+        background: linear-gradient(100deg, transparent, rgba(196,181,253,0.28), transparent);
+        transform: skewX(-20deg);
+        pointer-events: none;
+    }
+    .stApp [class*="st-key-card_"]:hover::after,
+    .stApp [class*="st-key-card_"]:active::after { left: 130%; transition: left 0.7s ease; }
+    @media (prefers-reduced-motion: reduce) {
+        .stApp [class*="st-key-card_"], .stApp [class*="st-key-card_"]::after { transition: none !important; }
+        .stApp [class*="st-key-card_"]:hover, .stApp [class*="st-key-card_"]:active,
+        .stApp [class*="st-key-card_"]:focus-within { transform: none; }
+        .stApp [class*="st-key-card_"]::after { display: none; }
+    }
+
+    /* SCROLL EFFECT: cards flip up one after another as the page scrolls */
+    @keyframes card-rise {
+        from { opacity: 0; translate: 0 90px; rotate: x 55deg; scale: 0.8; filter: blur(6px); }
+        to   { opacity: 1; translate: 0 0; rotate: x 0deg; scale: 1; filter: blur(0); }
+    }
+    @supports (animation-timeline: view()) {
+        @media (prefers-reduced-motion: no-preference) {
+            .stApp [class*="st-key-card_"] {
+                animation: card-rise linear both;
+                animation-timeline: view();
+                animation-range: entry 0% entry 80%;
+                transform-origin: bottom center;
+            }
+            .stApp :is(.st-key-card_1, .st-key-card_4) { animation-range: entry 10% entry 95%; }
+            .stApp .st-key-card_2 { animation-range: entry 20% entry 110%; }
+        }
+    }
+
+    /* MOVIE CARDS */
+    .movie-container { text-align: center; margin-bottom: 20px; }
     .movie-img {
+        width: 100%;
         border-radius: 10px;
         transition: transform 0.3s ease, box-shadow 0.3s ease;
-        width: 100%;
-        cursor: pointer;
     }
-    .movie-img:hover {
-        transform: scale(1.05);
-        box-shadow: 0 10px 20px rgba(0,0,0,0.3);
-    }
+    .movie-img:hover { transform: scale(1.05); box-shadow: 0 10px 20px rgba(0,0,0,0.35); }
     .movie-title {
         font-size: 14px;
         font-weight: 600;
+        height: 42px;
         margin-bottom: 5px;
-        height: 40px;
         overflow: hidden;
-        text-overflow: ellipsis;
         display: -webkit-box;
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
     }
-
-    /* BUTTON STYLES */
-    div.stButton > button {
-        background-color: #FF0000;
-        color: white;
-        border: none;
-        border-radius: 8px;
-        padding: 10px 20px;
-        font-weight: bold;
-        transition: background-color 0.3s;
-    }
-    div.stButton > button:hover {
-        background-color: #CC0000; 
-        color: white;
-        border: none;
-    }
-    div.stButton > button:active {
-        background-color: #990000;
-        color: white;
+    @media (prefers-reduced-motion: reduce) {
+        .movie-img, [class*="st-key-card_"], .st-key-project label { transition: none; }
+        .movie-img:hover { transform: none; }
     }
     </style>
     """, unsafe_allow_html=True)
@@ -263,8 +459,11 @@ def predict_resume_category(resume_text, clf, tfidf):
 # ==========================================
 # --- Sidebar Navigation ---
 # ==========================================
-st.sidebar.title("🧠 AI Model Hub")
-st.sidebar.write("Navigate through the projects:")
+st.sidebar.markdown(
+    "<div class='brand'><div class='brand-icon'>🧠</div>"
+    "<div class='brand-name'>AI MODEL HUB</div>"
+    "<div class='brand-sub'>5 projects ready to try</div></div>",
+    unsafe_allow_html=True)
 
 project_options = [
     "🏠 Home",
@@ -275,7 +474,20 @@ project_options = [
     "📄 Resume Screening Model",
 ]
 
-selected_project = st.sidebar.selectbox("Choose a Project", project_options)
+
+
+def open_project(name):
+    st.session_state.project = name
+
+
+selected_project = st.sidebar.radio("Choose a project", project_options, key="project")
+
+with st.sidebar.container(key="theme_switch"):
+    dark_col, light_col = st.columns(2)
+    dark_col.button("🌙 Dark", on_click=set_theme, args=("dark",), width="stretch",
+                    type="primary" if st.session_state.theme == "dark" else "secondary")
+    light_col.button("☀️ Light", on_click=set_theme, args=("light",), width="stretch",
+                     type="primary" if st.session_state.theme == "light" else "secondary")
 
 # ==========================================
 # --- App Routing & Pages ---
@@ -283,36 +495,38 @@ selected_project = st.sidebar.selectbox("Choose a Project", project_options)
 
 if selected_project == "🏠 Home":
     st.markdown(
-        "<h1 style='text-align: center; font-family: \"Century Gothic\", sans-serif;'>Welcome to My AI Portfolio</h1>",
+        "<div class='hero'><h1>Welcome to My AI Portfolio</h1>"
+        "<p>Five machine learning projects you can try right here</p></div>",
         unsafe_allow_html=True)
 
     try:
-        st.image("Images/AI Portfolio hub.png", width="stretch")
+        with st.container(key="hub_image"):
+            st.image("Images/AI Portfolio hub.png", width="stretch")
     except Exception:
         st.warning("⚠️ Hub image not found. Make sure 'AI Portfolio hub.png' is inside the 'Images' folder.")
 
-    st.subheader("Central AI Command Center")
+    st.subheader("Explore the projects")
     st.write(
-        "Welcome to the digital nervous system of my portfolio. Below you will find detailed insights into each model module. Use the sidebar on the left to activate and interact with any specific model.")
+        "Welcome to the digital nervous system of my portfolio. Pick a project below or from the sidebar to try it.")
     st.divider()
 
-    col1, col2 = st.columns(2)
-    with col1:
-        with st.expander("🌾 Crop Yield Prediction", expanded=True):
-            st.write(
-                "**About the Model:** Uses environmental data like rainfall and temperature to forecast agricultural output.")
-            st.info("👈 Select 'Crop Yield Prediction' from the sidebar to activate the model.")
-        with st.expander("🏘️ House Price Prediction"):
-            st.write("**About the Model:** Estimates property values based on location, size, and market factors.")
-        with st.expander("🎬 Movie Recommendation System"):
-            st.write(
-                "**About the Model:** An AI-powered system suggesting personalized movies based on user preferences.")
+    descriptions = [
+        "Forecasts farm output from rainfall, temperature and pesticide use.",
+        "Estimates California house prices from location, size and income data.",
+        "Suggests five films similar to one you already like.",
+        "Charts stock trends and predicts prices with deep learning.",
+        "Predicts a job category from an uploaded resume.",
+    ]
+    projects = list(zip(project_options[1:], descriptions))
 
-    with col2:
-        with st.expander("📈 Stock Price Prediction"):
-            st.write("**About the Model:** Time-series financial forecasting for stock trends using deep learning.")
-        with st.expander("📄 Resume Screening Model"):
-            st.write("**About the Model:** Automates HR processes by predicting job categories from uploaded resumes.")
+    for row_start in range(0, len(projects), 3):
+        cols = st.columns(3)
+        for offset, (col, (name, about)) in enumerate(zip(cols, projects[row_start:row_start + 3])):
+            with col.container(key=f"card_{row_start + offset}", border=False, height=250):
+                st.subheader(name)
+                st.write(about)
+                st.button("Open project", key=f"open_{row_start + offset}",
+                          on_click=open_project, args=(name,), width="stretch")
 
 # ==========================================
 # 🌾 CROP YIELD PREDICTION SECTION
@@ -489,7 +703,7 @@ elif selected_project == "📈 Stock Price Prediction":
     st.title("📈 Stock Price Prediction App")
 
     try:
-        st.image("Images/stock.png", use_container_width=True)
+        st.image("Images/stock.png", width="stretch")
     except Exception:
         pass
 
@@ -523,7 +737,7 @@ elif selected_project == "📈 Stock Price Prediction":
         st.stop()
 
     st.subheader(f'Data from 2000 - {end.year}')
-    st.write(df.describe())
+    st.table(df.describe())
 
     # Plotting functions (Using plt.close() to prevent memory leaks)
     st.subheader('Closing Price vs Time chart')
@@ -585,8 +799,8 @@ elif selected_project == "📈 Stock Price Prediction":
 
     st.subheader('Predictions vs Original')
     fig2 = plt.figure(figsize=(12, 6))
-    plt.plot(y_test, label='Original Price', color='blue', linewidth=1.5)
-    plt.plot(y_predicted, label='Predicted Price', color='red', linewidth=1.5)
+    plt.plot(y_test, label='Original Price', color='#14B8A6', linewidth=1.5)
+    plt.plot(y_predicted, label='Predicted Price', color=ACCENT, linewidth=1.5)
     plt.xlabel('Time')
     plt.ylabel('Price')
     plt.legend()
