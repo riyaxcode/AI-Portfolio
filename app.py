@@ -25,7 +25,7 @@ from xgboost import XGBRegressor
 from sklearn import metrics
 
 # Set page config at the very top
-st.set_page_config(page_title="AI Portfolio Hub", layout="wide")
+st.set_page_config(page_title="AI Model Hub", layout="wide")
 
 # NLTK Downloads for Resume Screening
 nltk.download('punkt', quiet=True)
@@ -495,19 +495,19 @@ with st.sidebar.container(key="theme_switch"):
 
 if selected_project == "🏠 Home":
     st.markdown(
-        "<div class='hero'><h1>Welcome to My AI Portfolio</h1>"
+        "<div class='hero'><h1>Welcome to My AI Model Hub: Multi-Model Intelligence Engine</h1>"
         "<p>Five machine learning projects you can try right here</p></div>",
         unsafe_allow_html=True)
 
     try:
         with st.container(key="hub_image"):
-            st.image("Images/AI Portfolio hub.png", width="stretch")
+            st.image("Images/AI Model Hub Hero Banner.png", width="stretch")
     except Exception:
-        st.warning("⚠️ Hub image not found. Make sure 'AI Portfolio hub.png' is inside the 'Images' folder.")
+        st.warning("⚠️ AI Hub image not found. Make sure 'AI Model hub.png' is inside the 'Images' folder.")
 
     st.subheader("Explore the projects")
     st.write(
-        "Welcome to the digital nervous system of my portfolio. Pick a project below or from the sidebar to try it.")
+        "Welcome to the digital nervous system of my model hub. Pick a project below or from the sidebar to try it.")
     st.divider()
 
     descriptions = [
